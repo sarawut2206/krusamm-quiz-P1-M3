@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>วิเคราะห์ความคล่องสูตรคูณ อ.1–ม.3 — ครูแซม</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@400;600;700;900&family=IBM+Plex+Mono:wght@400;600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ─── THEME: ฟ้า–ชมพู ──────────────────────────── */
+:root {
+  --ink:     #0f172a;
+  --paper:   #f0f7ff;
+  --amber:   #ec4899;
+  --rust:    #db2777;
+  --sage:    #0ea5e9;
+  --crimson: #9333ea;
+  --slate:   #475569;
+  --mist:    #e0f0ff;
+  --gold:    #f9a8d4;
+  --card:    #ffffff;
+  --border:  #bfdbfe;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Sarabun',sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  min-height:100vh;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(236,72,153,0.07) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(14,165,233,0.07) 0%, transparent 50%);
+}
+
+/* ── TYPOGRAPHY ───────────────────────────────────────────── */
+.serif { font-family:'Noto Serif Thai',serif; }
+.mono  { font-family:'IBM Plex Mono',monospace; }
+
+/* ── HEADER ───────────────────────────────────────────────── */
+.topbar{
+  background:linear-gradient(135deg,#1e3a8a,#831843);
+  padding:12px 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:200;
+}
+.brand{
+  font-family:'Noto Serif Thai',serif;
+  font-size:18px;font-weight:900;
+  color:var(--gold);letter-spacing:.5px;
+}
+.brand em{color:#fff;font-style:normal;font-weight:400}
+.topbadge{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;font-weight:600;
+  background:linear-gradient(90deg,#ec4899,#3b82f6);color:#fff;
+  padding:3px 10px;border-radius:3px;letter-spacing:.5px;
+}
+
+/* ── SCREEN ───────────────────────────────────────────────── */
+.screen{display:none;animation:rise .35s ease}
+.screen.active{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.wrap{max-width:540px;margin:0 auto;padding:24px 16px 64px}
+
+/* ── HOME ─────────────────────────────────────────────────── */
+.hero-strip{
+  background:linear-gradient(135deg,#1e3a8a 0%,#6d28d9 50%,#831843 100%);
+  border-radius:16px;
+  padding:32px 28px;
+  margin-bottom:20px;
+  position:relative;overflow:hidden;
+}
+.hero-strip::after{
+  content:'58';
+  position:absolute;right:-10px;bottom:-20px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:130px;font-weight:700;
+  color:rgba(255,255,255,0.04);line-height:1;
+  pointer-events:none;
+}
+.htag{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--amber);font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.htitle{font-family:'Noto Serif Thai',serif;font-size:28px;font-weight:900;color:#fff;line-height:1.2;margin-bottom:10px;}
+.htitle span{color:var(--gold);}
+.hsub{font-size:13px;color:rgba(255,255,255,0.65);line-height:1.7;}
+
+/* ── RESEARCH CARD ─────────────────────────────────────────── */
+.research-card{
+  border:1px solid var(--border);
+  border-left:4px solid var(--amber);
+  background:var(--card);
+  border-radius:10px;
+  padding:16px 18px;
+  margin-bottom:16px;
+}
+.rc-title{font-family:'Noto Serif Thai',serif;font-size:13px;font-weight:700;color:var(--rust);margin-bottom:10px;}
+.rc-ref{font-size:11px;color:var(--slate);line-height:1.6;margin-bottom:6px;}
+.rc-ref strong{color:var(--ink);}
+.rc-divider{height:1px;background:var(--mist);margin:10px 0;}
+.rc-note{font-size:11px;color:var(--slate);line-height:1.6;font-style:italic;}
+
+/* ── CRITERIA TABLE ───────────────────────────────────────── */
+.criteria-box{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:12px;
+  overflow:hidden;
+  margin-bottom:20px;
+}
+.cb-head{
+  background:linear-gradient(135deg,#1e3a8a,#831843);
+  padding:12px 16px;
+  font-family:'Noto Serif Thai',serif;
+  font-size:13px;font-weight:700;color:var(--gold);
+}
+.cb-row{
+  display:flex;align-items:center;
+  padding:9px 16px;border-bottom:1px solid var(--mist);
+  font-size:12px;
+}
+.cb-row:last-child{border-bottom:none;}
+.cb-row.target{background:rgba(236,72,153,.06);}
+.cb-grade{
+  font-family:'IBM Plex Mono',monospace;
+  font-weight:700;font-size:13px;
+  color:var(--ink);min-width:40px;
+}
+.cb-bar-wrap{flex:1;margin:0 12px;background:var(--mist);border-radius:4px;height:6px;overflow:hidden;}
+.cb-bar{height:100%;border-radius:4px;background:linear-gradient(90deg,#ec4899,#3b82f6);}
+.cb-time{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;font-weight:600;color:var(--rust);
+  min-width:44px;text-align:right;
+}
+.cb-note{font-size:10px;color:var(--slate);margin-left:8px;white-space:nowrap;}
+
+/* ── MODE SWITCH ───────────────────────────────────────────── */
+.mode-row{display:flex;gap:8px;margin-bottom:18px;}
+.mchip{
+  flex:1;padding:11px 8px;
+  border:2px solid var(--border);border-radius:8px;
+  font-family:'Noto Serif Thai',serif;font-size:12px;font-weight:700;
+  cursor:pointer;text-align:center;background:var(--card);color:var(--slate);
+  transition:all .2s;
+}
+.mchip.on{border-color:var(--rust);background:linear-gradient(135deg,#1e3a8a,#831843);color:var(--gold);}
+
+/* ── BTN ───────────────────────────────────────────────────── */
+.btn{
+  display:block;width:100%;padding:14px 20px;
+  border:none;border-radius:10px;
+  font-family:'Noto Serif Thai',serif;font-size:16px;font-weight:700;
+  cursor:pointer;transition:all .2s;text-align:center;margin-bottom:10px;
+}
+.btn-ink{background:linear-gradient(135deg,#1e3a8a,#831843);color:var(--gold);box-shadow:0 6px 20px rgba(147,51,234,.25);}
+.btn-ink:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(147,51,234,.35);}
+.btn-amber{background:linear-gradient(135deg,#ec4899,#db2777);color:#fff;box-shadow:0 6px 18px rgba(236,72,153,.3);}
+.btn-amber:hover{transform:translateY(-2px);}
+.btn-ghost{background:transparent;color:var(--slate);border:2px solid var(--border);}
+.btn-ghost:hover{border-color:var(--slate);background:var(--mist);}
+
+/* ── FORM ──────────────────────────────────────────────────── */
+.form-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:14px;}
+.form-label{font-size:11px;font-weight:700;color:var(--slate);letter-spacing:.5px;text-transform:uppercase;margin-bottom:5px;display:block;}
+input[type="text"],select{
+  width:100%;padding:11px 14px;
+  border:2px solid var(--border);border-radius:8px;
+  font-family:'Sarabun',sans-serif;font-size:14px;
+  color:var(--ink);background:var(--paper);
+  outline:none;transition:border-color .2s;appearance:none;
+  margin-bottom:14px;
+}
+input:focus,select:focus{border-color:var(--amber);background:#fff;}
+.inforow{display:flex;justify-content:space-between;font-size:12px;color:var(--slate);padding:4px 0;}
+.inforow strong{color:var(--ink);}
+
+/* ── QUIZ ──────────────────────────────────────────────────── */
+.quiz-top{
+  background:linear-gradient(135deg,#1e3a8a,#831843);border-radius:16px;
+  padding:20px;margin-bottom:14px;color:#fff;
+}
+.qt-row1{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.qt-tag{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;
+  background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);
+  padding:3px 10px;border-radius:4px;letter-spacing:.5px;
+}
+.qt-counter{font-family:'IBM Plex Mono',monospace;font-size:12px;color:rgba(255,255,255,.7);}
+.progress-track{background:rgba(255,255,255,.12);border-radius:4px;height:4px;margin-bottom:14px;overflow:hidden;}
+.progress-fill{background:var(--gold);height:100%;border-radius:4px;transition:width .4s;}
+.timer-big{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:58px;font-weight:700;letter-spacing:-2px;
+  text-align:center;margin:6px 0 10px;color:#fff;
+  transition:color .3s;
+}
+.timer-big.warn{color:var(--gold);}
+.timer-big.hot{color:#f87171;animation:blink .5s infinite alternate;}
+@keyframes blink{from{opacity:1}to{opacity:.5}}
+.score-strip{display:flex;justify-content:space-around;}
+.si{text-align:center;}
+.si .v{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:700;color:#fff;line-height:1;}
+.si .l{font-size:10px;color:rgba(255,255,255,.5);margin-top:3px;}
+
+.qcard{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:28px 20px;text-align:center;
+  margin-bottom:12px;
+  box-shadow:0 4px 20px rgba(26,17,8,.07);
+}
+.qtext{font-family:'IBM Plex Mono',monospace;font-size:46px;font-weight:700;color:var(--ink);line-height:1;}
+.qsub{font-size:12px;color:var(--slate);margin-top:6px;}
+
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.choice{
+  background:var(--card);border:2px solid var(--border);
+  border-radius:12px;padding:18px 10px;
+  font-family:'IBM Plex Mono',monospace;font-size:30px;font-weight:700;
+  color:var(--ink);cursor:pointer;text-align:center;
+  transition:all .15s;box-shadow:0 2px 8px rgba(26,17,8,.05);
+}
+.choice:hover:not(:disabled){border-color:var(--amber);transform:translateY(-2px);}
+.choice.ok {background:rgba(14,165,233,.15);border-color:var(--sage);color:var(--sage);}
+.choice.bad{background:rgba(190,18,60,.1); border-color:var(--crimson);color:var(--crimson);}
+.choice.show{background:rgba(14,165,233,.10);border-color:var(--sage);color:var(--sage);}
+.choice:disabled{cursor:not-allowed;}
+
+.fb{
+  border-radius:10px;padding:10px 16px;text-align:center;
+  font-family:'Noto Serif Thai',serif;font-size:14px;font-weight:700;
+  margin-bottom:10px;display:none;
+}
+.fb.ok {background:rgba(14,165,233,.12);color:var(--sage);}
+.fb.bad{background:rgba(190,18,60,.1); color:var(--crimson);}
+
+/* ── RESULT ────────────────────────────────────────────────── */
+.result-banner{
+  border-radius:16px;padding:30px 24px;text-align:center;
+  margin-bottom:16px;color:#fff;
+}
+.rb-pass{background:linear-gradient(135deg,#1e3a8a,#0ea5e9);}
+.rb-fail{background:linear-gradient(135deg,#881337,var(--crimson));}
+.rb-icon{font-size:50px;margin-bottom:8px;}
+.rb-title{font-family:'Noto Serif Thai',serif;font-size:24px;font-weight:900;margin-bottom:4px;}
+.rb-name{font-size:14px;opacity:.85;}
+.rb-badge{
+  display:inline-block;
+  background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);
+  padding:4px 14px;border-radius:20px;font-size:11px;margin-top:8px;
+}
+
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.sbox{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:14px 8px;text-align:center;
+}
+.sbox .n{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700;color:var(--ink);}
+.sbox .t{font-size:10px;color:var(--slate);margin-top:3px;}
+
+/* ── LEVEL ANALYSIS ────────────────────────────────────────── */
+.lv-card{
+  background:var(--card);border:2px solid var(--amber);
+  border-radius:14px;padding:22px;margin-bottom:14px;
+  box-shadow:0 4px 20px rgba(236,72,153,.12);
+}
+.lv-card-title{
+  font-family:'Noto Serif Thai',serif;font-size:14px;font-weight:700;
+  color:var(--rust);text-align:center;margin-bottom:16px;
+}
+.lv-big{text-align:center;margin-bottom:14px;}
+.lv-num{
+  font-family:'IBM Plex Mono',monospace;font-size:56px;font-weight:700;
+  line-height:1;color:var(--ink);
+}
+.lv-sub{font-size:12px;color:var(--slate);margin-top:4px;}
+.lv-speed{font-family:'Noto Serif Thai',serif;font-size:13px;font-weight:700;color:var(--amber);margin-top:4px;}
+
+.meter{margin-bottom:16px;}
+.meter-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--slate);margin-bottom:4px;}
+.meter-track{background:var(--mist);border-radius:6px;height:10px;overflow:hidden;}
+.meter-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#ec4899,#3b82f6);transition:width .9s ease;}
+
+.lv-table{width:100%;border-collapse:collapse;font-size:12px;}
+.lv-table th{
+  background:linear-gradient(135deg,#1e3a8a,#831843);color:#fff;
+  font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;
+  padding:8px 10px;text-align:left;letter-spacing:.5px;
+}
+.lv-table td{padding:8px 10px;border-bottom:1px solid var(--mist);}
+.lv-table tr:last-child td{border:none;}
+.lv-table tr.hl td{background:rgba(236,72,153,.08);font-weight:700;}
+.lv-chip{display:inline-block;padding:2px 8px;border-radius:4px;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:11px;}
+.ck{color:var(--sage);font-weight:700;}
+.arrow{color:var(--amber);font-weight:700;font-size:13px;}
+
+/* ── VERDICT ───────────────────────────────────────────────── */
+.verdict{
+  border-radius:12px;padding:16px 20px;text-align:center;
+  font-family:'Noto Serif Thai',serif;margin-bottom:14px;
+}
+.vd-pass{background:rgba(14,165,233,.1);border:2px solid var(--sage);color:#0369a1;}
+.vd-fail{background:rgba(190,18,60,.08);border:2px solid var(--crimson);color:#881337;}
+.vd-info{background:rgba(236,72,153,.08);border:2px solid var(--amber);color:var(--rust);}
+.vd-icon{font-size:26px;margin-bottom:4px;}
+.vd-text{font-size:15px;font-weight:700;}
+.vd-sub{font-size:12px;font-weight:400;margin-top:4px;opacity:.85;}
+
+/* ── COMPARE CARD ──────────────────────────────────────────── */
+.cmp-card{
+  border-radius:14px;padding:20px;margin-bottom:14px;
+  font-family:'Noto Serif Thai',serif;text-align:center;
+}
+.cmp-pass{background:linear-gradient(135deg,rgba(14,165,233,.08),rgba(14,165,233,.18));border:2px solid var(--sage);}
+.cmp-fail{background:linear-gradient(135deg,rgba(190,18,60,.06),rgba(190,18,60,.12));border:2px solid var(--crimson);}
+.cmp-equal{background:linear-gradient(135deg,rgba(236,72,153,.08),rgba(236,72,153,.15));border:2px solid var(--amber);}
+.cmp-icon{font-size:36px;margin-bottom:8px;}
+.cmp-title{font-size:17px;font-weight:900;margin-bottom:6px;}
+.cmp-pass .cmp-title{color:#0369a1;}
+.cmp-fail .cmp-title{color:#9f1239;}
+.cmp-equal .cmp-title{color:var(--rust);}
+.cmp-row{
+  display:flex;align-items:center;justify-content:center;
+  gap:10px;margin:12px 0 6px;
+}
+.cmp-box{
+  background:#fff;border-radius:10px;padding:10px 16px;
+  box-shadow:0 2px 8px rgba(0,0,0,.07);min-width:80px;
+}
+.cmp-box .cv{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:700;line-height:1;}
+.cmp-box .cl{font-size:10px;color:var(--slate);margin-top:3px;}
+.cmp-arrow{font-size:22px;}
+.cmp-sub{font-size:12px;color:var(--slate);line-height:1.6;margin-top:8px;}
+
+/* ── HISTORY ───────────────────────────────────────────────── */
+.hrow{
+  display:flex;align-items:center;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:8px;padding:10px 14px;margin-bottom:7px;
+}
+.hl{font-size:12px;color:var(--slate);flex:1;}
+.hv{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;flex:1;text-align:center;}
+.hb{font-size:11px;font-weight:700;padding:3px 10px;border-radius:5px;flex:1;text-align:right;white-space:nowrap;}
+.hb.p{background:rgba(14,165,233,.12);color:#0369a1;}
+.hb.f{background:rgba(190,18,60,.12);color:var(--crimson);}
+
+/* ── SHARE ─────────────────────────────────────────────────── */
+.share-box{
+  background:linear-gradient(135deg,#1e3a8a,#831843);border-radius:14px;padding:20px;
+  margin-bottom:14px;position:relative;overflow:hidden;
+}
+.share-box::after{content:'×';position:absolute;font-family:'IBM Plex Mono',monospace;font-size:100px;font-weight:700;right:-5px;bottom:-20px;color:rgba(255,255,255,.04);}
+.share-tag{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--gold);font-weight:600;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;}
+.share-text{font-size:12px;line-height:1.9;color:rgba(255,255,255,.85);background:rgba(255,255,255,.06);border-radius:8px;padding:12px;margin-bottom:10px;white-space:pre-wrap;font-family:'Sarabun',sans-serif;}
+.divline{height:1px;background:var(--mist);margin:14px 0;}
+.sec-tag{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;color:var(--slate);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:linear-gradient(135deg,#1e3a8a,#831843);color:var(--gold);
+  padding:10px 22px;border-radius:40px;
+  font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;
+  z-index:9999;transition:transform .3s cubic-bezier(.175,.885,.32,1.275);
+  white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.25);
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ── ERROR ANALYSIS ────────────────────────────────────────── */
+.err-card{
+  background:var(--card);border:1px solid var(--border);
+  border-left:4px solid var(--amber);
+  border-radius:12px;padding:18px;margin-bottom:14px;
+}
+.err-title{font-family:'Noto Serif Thai',serif;font-size:13px;font-weight:700;color:var(--crimson);margin-bottom:12px;}
+.err-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+.err-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(147,51,234,.08);border:1px solid rgba(147,51,234,.2);
+  border-radius:6px;padding:5px 10px;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;color:var(--crimson);
+}
+.err-chip-ans{
+  background:rgba(180,83,9,.08);border:1px solid rgba(180,83,9,.2);
+  border-radius:4px;padding:1px 6px;font-size:10px;color:var(--rust);
+}
+.weak-title{font-size:11px;font-weight:700;color:var(--slate);letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;}
+.weak-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;}
+.weak-chip{
+  background:rgba(236,72,153,.12);border:1px solid rgba(236,72,153,.25);
+  border-radius:20px;padding:3px 10px;
+  font-family:'Noto Serif Thai',serif;font-size:11px;font-weight:700;color:var(--rust);
+}
+.err-tip{
+  font-size:11px;color:var(--slate);line-height:1.7;
+  background:var(--mist);border-radius:6px;padding:10px 12px;
+}
+.penalty-badge{
+  display:inline-block;
+  font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;
+  padding:2px 8px;border-radius:4px;margin-left:6px;
+}
+.penalty-ok{background:rgba(14,165,233,.15);color:#0369a1;}
+.penalty-warn{background:rgba(236,72,153,.15);color:var(--rust);}
+.penalty-bad{background:rgba(190,18,60,.12);color:var(--crimson);}
+
+.show-more-link{
+  display:block;text-align:center;
+  font-size:11px;color:var(--amber);
+  cursor:pointer;margin-top:6px;text-decoration:underline;
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">ครู<em>แซม</em></div>
+  <div class="topbadge">MULTIPLICATION · 58 FACTS</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- ══ HOME ══════════════════════════════════════════════════ -->
+<div class="screen active" id="sc-home">
+<div class="wrap">
+
+  <div class="hero-strip">
+    <div class="htag">📐 Research-Based Assessment</div>
+    <div class="htitle">วัดความคล่อง<br><span>สูตรคูณ</span> 58 ผลลัพธ์</div>
+    <div class="hsub">
+      58 ผลลัพธ์ไม่ซ้ำ แม่ 2–12 · 4 ตัวเลือก<br>
+      เกณฑ์อิงงานวิจัย · วิเคราะห์ระดับ อ.1 – ม.3 อัตโนมัติ
+    </div>
+  </div>
+
+  <!-- research basis -->
+  <div class="research-card">
+    <div class="rc-title">📚 ที่มาของเกณฑ์เวลา — อิงงานวิจัย</div>
+    <div class="rc-ref">
+      <strong>Automaticity Benchmark:</strong> นักเรียนที่คล่องแคล่ว (automaticity) ควรตอบได้ใน <strong>≤ 2 วิ/ข้อ</strong>
+      หรือทำได้ <strong>30 ข้อใน 60 วิ</strong>
+      <br><em style="font-size:10px;">(Hoboken K-12 / Jodi Durgin, 2025; อ้างอิง National Math Advisory Panel, 2008)</em>
+    </div>
+    <div class="rc-divider"></div>
+    <div class="rc-ref">
+      <strong>Grade Fluency Expectations:</strong> ป.3 ควรท่องจำได้ครบ · ป.4 คล่องแคล่ว · ป.5–6 อัตโนมัติ
+      <br><em style="font-size:10px;">(Rocket Math, 2024; CCSS 3.OA.C.7 "know from memory all products")</em>
+    </div>
+    <div class="rc-divider"></div>
+    <div class="rc-ref">
+      <strong>Fluency Rate Target:</strong> ตอบถูก <strong>30–40 ข้อ/นาที</strong> = threshold ของ automaticity จริง
+      (ต่ำกว่า 30/นาที = ยังคำนวณ ไม่ใช่จำ)
+      <br><em style="font-size:10px;">(Hasbrouck & Tindal, 2006; Burns, VanDerHeyden & Jiban, 2006)</em>
+    </div>
+    <div class="rc-divider"></div>
+    <div class="rc-note">
+      🧮 <strong>การคำนวณเกณฑ์นี้:</strong> ใช้ 58 ผลลัพธ์ × เวลาต่อข้อที่กำหนดตามระดับ
+      ตั้งแต่ 1.25 วิ/ข้อ (ม.3 · Automaticity ระดับสูง) ถึง 10.6 วิ/ข้อ (อ.1 · ระดับท่องจำแรก)
+      สอดคล้องกับพัฒนาการตามช่วงวัย
+    </div>
+  </div>
+
+  <!-- criteria table -->
+  <div class="criteria-box">
+    <div class="cb-head">🎯 เกณฑ์เวลา 58 ผลลัพธ์ (อิงงานวิจัย)</div>
+    <!-- rows built by JS -->
+    <div id="cb-rows"></div>
+    <div class="cb-row" style="font-size:11px;color:var(--slate);padding:10px 16px;">
+      🔍 ระดับ = คะแนนจากเวลา · ผิด 0–2 = ✅ยืนยัน · ผิด 3–4 = ⚠️ลง 1 · ผิด 5–6 = ⚠️ลง 2 (อ่อน) · ผิด 7–8 = 🔴ลง 2 + ต้องปรับพื้นฐาน · ผิด 9–11 = 🔴เสี่ยงสูง · ผิด 12+ = 🔴ต้องเรียนใหม่
+      <br>📐 <strong>ม.1–ม.3:</strong> เกณฑ์เวลา ≤1.75/1.50/1.25 วิ/ข้อ (58 ผลลัพธ์ · Cumming &amp; Elkins, 1999)
+    </div>
+  </div>
+
+  <div class="mode-row">
+    <div class="mchip on" id="chip-a" onclick="setMode('a')">🔍 วิเคราะห์ระดับ</div>
+    <div class="mchip"    id="chip-t" onclick="setMode('t')">🎯 ตั้งเป้าหมาย</div>
+  </div>
+
+  <button class="btn btn-ink" onclick="goSetup()" style="font-size:17px;padding:16px;">
+    🔥 เริ่มทดสอบ 58 ผลลัพธ์
+  </button>
+
+</div>
+</div>
+
+<!-- ══ SETUP ══════════════════════════════════════════════════ -->
+<div class="screen" id="sc-setup">
+<div class="wrap">
+  <div class="form-box">
+    <div class="serif" style="font-size:16px;font-weight:700;color:var(--ink);margin-bottom:16px;" id="setup-h">📋 ข้อมูลนักเรียน</div>
+
+    <label class="form-label">ชื่อ–นามสกุล</label>
+    <input type="text" id="inp-name" placeholder="เช่น น้องมิน สุขใจ">
+
+    <div id="grade-wrap" style="display:none;">
+      <label class="form-label">ระดับชั้น (กำหนดเป้าหมาย)</label>
+      <select id="inp-grade" onchange="refreshInfo()">
+        <option value="">-- เลือกระดับชั้น --</option>
+        <option value="อ.1|612">อนุบาล 1  — เป้า 10:12 (612 วิ)</option>
+        <option value="อ.2|553">อนุบาล 2  — เป้า  9:13 (553 วิ)</option>
+        <option value="อ.3|494">อนุบาล 3  — เป้า  8:14 (494 วิ)</option>
+        <option value="ป.1|436">ประถม 1   — เป้า  7:16 (436 วิ)</option>
+        <option value="ป.2|377">ประถม 2   — เป้า  6:17 (377 วิ)</option>
+        <option value="ป.3|319">ประถม 3   — เป้า  5:19 (319 วิ)</option>
+        <option value="ป.4|261">ประถม 4   — เป้า  4:21 (261 วิ)</option>
+        <option value="ป.5|202">ประถม 5   — เป้า  3:22 (202 วิ)</option>
+        <option value="ป.6|144">ประถม 6   — เป้า  2:24 (144 วิ)</option>
+        <option value="ม.1|120">มัธยม 1   — เป้า  2:00 (120 วิ)</option>
+        <option value="ม.2|105">มัธยม 2   — เป้า  1:45 (105 วิ)</option>
+        <option value="ม.3|90">มัธยม 3   — เป้า  1:30  (90 วิ)</option>
+      </select>
+    </div>
+
+    <div id="analyze-grade-wrap">
+      <label class="form-label">ระดับชั้นของนักเรียน</label>
+      <select id="inp-grade-analyze">
+        <option value="">-- เลือกระดับชั้น --</option>
+        <option value="อ.1">อนุบาล 1</option>
+        <option value="อ.2">อนุบาล 2</option>
+        <option value="อ.3">อนุบาล 3</option>
+        <option value="ป.1">ประถม 1</option>
+        <option value="ป.2">ประถม 2</option>
+        <option value="ป.3">ประถม 3</option>
+        <option value="ป.4">ประถม 4</option>
+        <option value="ป.5">ประถม 5</option>
+        <option value="ป.6">ประถม 6</option>
+        <option value="ม.1">มัธยม 1</option>
+        <option value="ม.2">มัธยม 2</option>
+        <option value="ม.3">มัธยม 3</option>
+      </select>
+    </div>
+
+    <div id="info-analyze" style="border-top:1px solid var(--mist);padding-top:12px;">
+      <div class="inforow"><span>จำนวนข้อ</span><strong>58 ข้อ (ผลลัพธ์ไม่ซ้ำ)</strong></div>
+      <div class="inforow"><span>โหมด</span><strong>🔍 วิเคราะห์ระดับอัตโนมัติ</strong></div>
+      <div class="inforow"><span>เวลา</span><strong>ไม่จำกัด (จับเวลาขึ้น)</strong></div>
+      <div class="inforow"><span>ข้อที่ผิด</span><strong>0–2 = ✅ยืนยัน · 3–4 = ⚠️ลง 1 · 5–6 = ⚠️ลง 2 · 7–8 = 🔴ลง 2+ปรับพื้นฐาน · 9–11 = 🔴เสี่ยงสูง · 12+ = 🔴เรียนใหม่</strong></div>
+    </div>
+    <div id="info-target" style="border-top:1px solid var(--mist);padding-top:12px;display:none;">
+      <div class="inforow"><span>จำนวนข้อ</span><strong>58 ข้อ</strong></div>
+      <div class="inforow"><span>เวลาที่กำหนด</span><strong id="inf-time">—</strong></div>
+      <div class="inforow"><span>ข้อที่ผิด</span><strong>0–2 = ✅ยืนยัน · 3–4 = ⚠️ลง 1 · 5–6 = ⚠️ลง 2 · 7–8 = 🔴ลง 2+ปรับพื้นฐาน · 9–11 = 🔴เสี่ยงสูง · 12+ = 🔴เรียนใหม่</strong></div>
+    </div>
+  </div>
+
+  <button class="btn btn-amber" onclick="doStart()">✓ ยืนยัน — เริ่มทดสอบ</button>
+  <button class="btn btn-ghost" onclick="go('sc-home')">← กลับ</button>
+</div>
+</div>
+
+<!-- ══ QUIZ ═══════════════════════════════════════════════════ -->
+<div class="screen" id="sc-quiz">
+<div class="wrap">
+  <div class="quiz-top">
+    <div class="qt-row1">
+      <div class="qt-tag" id="qt-tag">🔍 ANALYZE</div>
+      <div class="qt-counter" id="qt-count">1 / 58</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="q-prog" style="width:0%"></div></div>
+    <div class="timer-big" id="q-timer">00:00</div>
+    <div class="score-strip">
+      <div class="si"><div class="v" id="qs-ok">0</div><div class="l">✅ ถูก</div></div>
+      <div class="si"><div class="v" id="qs-bad">0</div><div class="l">❌ ผิด</div></div>
+      <div class="si"><div class="v" id="qs-left">58</div><div class="l">เหลือ</div></div>
+    </div>
+  </div>
+
+  <div class="qcard">
+    <div class="qtext" id="q-text">— × — = ?</div>
+    <div class="qsub" id="q-sub">เลือกตัวคูณที่ถูกต้อง</div>
+  </div>
+
+  <div class="fb" id="fb"></div>
+  <div class="choices" id="choices"></div>
+</div>
+</div>
+
+<!-- ══ RESULT ═════════════════════════════════════════════════ -->
+<div class="screen" id="sc-result">
+<div class="wrap">
+
+  <div class="result-banner" id="rb">
+    <div class="rb-icon" id="rb-icon">🏆</div>
+    <div class="rb-title" id="rb-title">ผ่านเกณฑ์!</div>
+    <div class="rb-name" id="rb-name"></div>
+    <div class="rb-badge" id="rb-badge"></div>
+  </div>
+
+  <div class="stat3" id="stats"></div>
+
+  <!-- grade comparison card (แสดงเมื่อเลือกระดับชั้นไว้ก่อนเริ่ม) -->
+  <div id="cmp-card" style="display:none;"></div>
+
+  <!-- level analysis -->
+  <div class="lv-card">
+    <div class="lv-card-title">🔬 ผลวิเคราะห์ระดับความคล่องแคล่ว</div>
+    <div class="lv-big">
+      <div class="lv-num" id="lv-num">—</div>
+      <div class="lv-sub" id="lv-sub"></div>
+      <div class="lv-speed" id="lv-speed"></div>
+    </div>
+    <div class="meter">
+      <div class="meter-labels">
+        <span>เริ่มต้น (อ.1)</span>
+        <span id="lv-pct">0%</span>
+        <span>คล่องสูง (ม.3)</span>
+      </div>
+      <div class="meter-track"><div class="meter-fill" id="lv-fill" style="width:0%"></div></div>
+    </div>
+    <table class="lv-table">
+      <thead><tr><th>ระดับ</th><th>เป้าหมาย</th><th>เวลาของคุณ</th><th>สถานะ</th></tr></thead>
+      <tbody id="lv-tbody"></tbody>
+    </table>
+    <div style="margin-top:10px;padding:10px;background:var(--mist);border-radius:6px;font-size:10px;color:var(--slate);line-height:1.6;">
+      📚 <strong>อ้างอิง:</strong> Hoboken K-12 / Jodi Durgin (2025) · Rocket Math (2024) · Burns, VanDerHeyden & Jiban (2006) · National Math Advisory Panel (2008) · CCSS 3.OA.C.7 · Cumming & Elkins (1999)
+    </div>
+  </div>
+
+  <div class="verdict" id="vd">
+    <div class="vd-icon" id="vd-icon"></div>
+    <div class="vd-text" id="vd-text"></div>
+    <div class="vd-sub" id="vd-sub"></div>
+  </div>
+
+  <div class="sec-tag">รายละเอียด</div>
+  <div id="hist"></div>
+
+  <!-- error analysis -->
+  <div id="err-section" style="display:none;">
+    <div class="err-card">
+      <div class="err-title" id="err-title">❌ ข้อที่ตอบผิด</div>
+      <div class="err-chips" id="err-chips"></div>
+      <div class="weak-title">แม่คูณที่ยังอ่อน</div>
+      <div class="weak-chips" id="weak-chips"></div>
+      <div class="err-tip" id="err-tip"></div>
+    </div>
+  </div>
+
+  <div class="divline"></div>
+
+  <div class="share-box">
+    <div class="share-tag">📤 แชร์ผลให้ผู้ปกครอง</div>
+    <div class="share-text" id="sh-text"></div>
+    <button class="btn btn-amber" onclick="copyShare()">📋 คัดลอกข้อความ</button>
+  </div>
+
+
+  <!-- ══ LINE CONTACT BLOCK ══ -->
+  <div style="margin:20px 0;background:linear-gradient(135deg,#06C755,#00a040);border-radius:16px;padding:20px;text-align:center;box-shadow:0 4px 16px rgba(6,199,85,0.3);">
+    <div style="font-family:'Noto Serif Thai',serif;font-size:18px;font-weight:900;color:#fff;margin-bottom:4px;">🎯 อยากรู้ว่าจากผลนี้ ลูกควรฝึกตรงไหนก่อน?</div>
+    <div style="font-size:13px;color:rgba(255,255,255,0.9);line-height:1.7;margin-bottom:14px;">ทักครูแซมได้เลยครับ — ฟรี ไม่มีเงื่อนไข</div>
+    
+    <!-- QR Code -->
+    <div style="background:#fff;border-radius:12px;padding:12px;display:inline-block;margin-bottom:14px;">
+      <img src="data:image/jpeg;base64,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" alt="QR Code Line ครูแซม" style="width:160px;height:160px;display:block;border-radius:4px;">
+      <div style="font-size:11px;color:#333;margin-top:6px;font-weight:600;">สแกน QR เพิ่มเพื่อน</div>
+    </div>
+    
+    <br>
+    <!-- Add friend button -->
+    <a href="https://line.me/ti/p/u4uNsMIB9f" target="_blank"
+       style="display:inline-flex;align-items:center;gap:8px;background:#fff;color:#06C755;font-family:'Noto Serif Thai',serif;font-weight:900;font-size:15px;padding:12px 24px;border-radius:50px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.15);margin-bottom:8px;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#06C755"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15h-2v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3l-.5 3H13v6.8c4.56-.93 8-4.96 8-9.8 0-5.52-4.48-10-10-10z"/></svg>
+      เพิ่มเพื่อน LINE ครูแซม
+    </a>
+    <div style="font-size:11px;color:rgba(255,255,255,0.8);margin-top:6px;">Line ID: <strong style="color:#fff;">sam2206</strong></div>
+  </div>
+
+  <button class="btn btn-ink" onclick="go('sc-home')">🔄 ทดสอบอีกครั้ง</button>
+</div>
+</div>
+
+<!-- ══ SCRIPT ══════════════════════════════════════════════════ -->
+<script>
+/* ── RESEARCH-BASED LEVELS ────────────────────────────────────
+   เกณฑ์: อิงงานวิจัย
+   - Automaticity = ≤ 2 วิ/ข้อ (30 ข้อ/60 วิ) สำหรับนักเรียนที่คล่องแคล่วเต็มที่
+   - 58 ผลลัพธ์ × วิ/ข้อตามระดับ
+   ระดับ  วิ/ข้อ   58×   ฐานที่มา
+   ป.6    2.48    144   automaticity จริง (≤2.5 วิ → 24+ ข้อ/นาที)
+   ป.5    3.48    202   fluent (20–24 ข้อ/นาที)
+   ป.4    4.50    261   developing fluency (≈13 ข้อ/นาที)
+   ป.3    5.50    319   beginning fluency (≈10.9 ข้อ/นาที)
+   ป.2    6.50    377   counting strategies + some recall
+   ป.1    7.52    436   mostly counting
+   อ.3    8.52    494   first introduction
+   อ.2    9.53    553   early exposure
+   อ.1   10.55    612   pre-formal
+   ─────────────────────────────────────────────────────────────
+   ERROR PENALTY (อิง frustration threshold >15.5%):
+   ผิด 0–2 ข้อ → ✅ คงระดับ (ยืนยัน)
+   ผิด 3–4 ข้อ → ⚠️ ลง 1 ระดับ (เตือน)
+   ผิด 5–6 ข้อ → ⚠️ ลง 2 ระดับ สูงสุด อ.3 (อ่อน)
+   ผิด 7–8 ข้อ → 🔴 ลง 2 ระดับ + flag "ต้องปรับพื้นฐาน" (เสี่ยง)
+   ผิด 9+  ข้อ → 🔴 "ไม่ผ่านมาตรฐาน — ต้องเรียนใหม่" (ผิด >15.5%)
+   ─────────────────────────────────────────────────────────────── */
+/* ── ม.1–ม.3 level thresholds (added v9) ──────────────────────
+   ม.1  ≤ 1.75 วิ/ข้อ  → 58 × 1.75 ≈  102 วิ   เกือบ automaticity เต็มที่
+   ม.2  ≤ 1.50 วิ/ข้อ  → 58 × 1.50 ≈   87 วิ   automaticity แข็งแกร่ง
+   ม.3  ≤ 1.25 วิ/ข้อ  → 58 × 1.25 ≈   73 วิ   automaticity ระดับสูง
+   อ้างอิง: Cumming & Elkins (1999); CCSS Math Fluency Standards
+   ────────────────────────────────────────────────────────────── */
+const LEVELS = [
+  { g:'ม.3', sec:90,  label:'มัธยม 3',   note:'Automaticity สูง (≤1.6 วิ/ข้อ)',    css:'#4c0519', bg:'#fce7f3' },
+  { g:'ม.2', sec:105, label:'มัธยม 2',   note:'Automaticity แข็งแกร่ง (≤1.8 วิ/ข้อ)',css:'#701a75', bg:'#fae8ff' },
+  { g:'ม.1', sec:120, label:'มัธยม 1',   note:'Automaticity ดี (≤2.1 วิ/ข้อ)',css:'#4338ca', bg:'#eef2ff' },
+  { g:'ป.6', sec:144, label:'ประถม 6',   note:'คล่องอัตโนมัติ (≤2.5 วิ/ข้อ)',     css:'#7c3aed', bg:'#ede9fe' },
+  { g:'ป.5', sec:202, label:'ประถม 5',   note:'คล่องแคล่ว (≤3.5 วิ/ข้อ)',          css:'#1d4ed8', bg:'#dbeafe' },
+  { g:'ป.4', sec:261, label:'ประถม 4',   note:'กำลังพัฒนา (≤4.5 วิ/ข้อ)',      css:'#0369a1', bg:'#e0f2fe' },
+  { g:'ป.3', sec:319, label:'ประถม 3',   note:'เริ่มต้นคล่อง (≤5.5 วิ/ข้อ)',       css:'#0369a1', bg:'#e0f2fe' },
+  { g:'ป.2', sec:377, label:'ประถม 2',   note:'นับ+จำบางส่วน (≤6.5 วิ/ข้อ)', css:'#0284c7', bg:'#f0f9ff' },
+  { g:'ป.1', sec:436, label:'ประถม 1',   note:'นับเป็นหลัก (≤7.5 วิ/ข้อ)',  css:'#db2777', bg:'#fce7f3' },
+  { g:'อ.3', sec:494, label:'อนุบาล 3',  note:'เริ่มรู้จัก (≤8.5 วิ/ข้อ)',     css:'#b45309', bg:'#fef3c7' },
+  { g:'อ.2', sec:553, label:'อนุบาล 2',  note:'รู้จักเบื้องต้น (≤9.5 วิ/ข้อ)',  css:'#c2410c', bg:'#ffedd5' },
+  { g:'อ.1', sec:612, label:'อนุบาล 1',  note:'ก่อนเรียนสูตรคูณ (≤10.6 วิ/ข้อ)',     css:'#be123c', bg:'#ffe4e6' },
+];
+const TOTAL_Q = 58;
+
+let mode = 'a'; // 'a'nalyze | 't'arget
+let sName='', sGrade='', tSec=0, quiz={};
+
+/* ── init criteria table ─────────────────────────────────── */
+(function buildCriteriaTable(){
+  const max = LEVELS[LEVELS.length-1].sec;
+  const min = LEVELS[0].sec;
+  const el  = document.getElementById('cb-rows');
+  LEVELS.forEach(lv => {
+    const pct = Math.round(((max - lv.sec) / (max - min)) * 100);
+    el.innerHTML += `
+      <div class="cb-row">
+        <span class="cb-grade">${lv.g}</span>
+        <div class="cb-bar-wrap"><div class="cb-bar" style="width:${pct}%"></div></div>
+        <span class="cb-time">${fmtT(lv.sec)}</span>
+        <span class="cb-note" style="color:${lv.css}">${lv.note.split('(')[0].trim()}</span>
+      </div>`;
+  });
+})();
+
+/* ── helpers ─────────────────────────────────────────────── */
+function fmtT(s){
+  if(!s||s<0)s=0;
+  return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+}
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function toast(m){
+  const t=document.getElementById('toast');
+  t.textContent=m;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400);
+}
+function errorPenalty(wrong){
+  // ผิด 0–2 → 0 (คงระดับ)
+  // ผิด 3–4 → 1 (ลง 1)
+  // ผิด 5–6 → 2 (ลง 2 สูงสุด อ.3)
+  // ผิด 7–8 → 2 + flag "ต้องปรับพื้นฐาน"
+  // ผิด 9+  → special "ไม่ผ่านมาตรฐาน"
+  if(wrong<=2) return 0;
+  if(wrong<=4) return 1;
+  return 2; // 5+ ลง 2 (จะใช้ flag แยกต่างหาก)
+}
+function getPenaltyFlag(wrong){
+  if(wrong>=12) return 'fail9';   // ไม่ผ่านมาตรฐาน
+  if(wrong>=9)  return 'warn78';  // ต้องปรับพื้นฐาน
+  if(wrong>=7)  return 'warn56';  // อ่อน
+  if(wrong>=5)  return 'warn34';  // เตือน
+  return null;
+}
+function detectLv(sec, wrong){
+  // ผิด 12+ = ไม่ผ่านมาตรฐาน (ไม่วิเคราะห์ระดับ)
+  if(wrong>=12) return { fail9: true, baseIdx: -1, penaltySteps: 0 };
+  // Find base level by time
+  let idx = -1;
+  for(let i=0;i<LEVELS.length;i++) if(sec<=LEVELS[i].sec){idx=i;break;}
+  if(idx===-1) return null; // slower than อ.1
+  // Tiered penalty: ลง 1 ระดับต่อ 2 ข้อผิด ไม่จำกัดขั้น (จนถึง อ.1 สุดท้าย)
+  const steps = errorPenalty(wrong);
+  const penaltyIdx = Math.min(idx + steps, LEVELS.length - 1);
+  const flag = getPenaltyFlag(wrong);
+  return { ...LEVELS[penaltyIdx], baseIdx: idx, penaltySteps: steps, flag };
+}
+
+/* ── mode ────────────────────────────────────────────────── */
+function setMode(m){
+  mode=m;
+  document.getElementById('chip-a').classList.toggle('on',m==='a');
+  document.getElementById('chip-t').classList.toggle('on',m==='t');
+}
+function goSetup(){
+  document.getElementById('inp-name').value='';
+  document.getElementById('inp-grade').value='';
+  document.getElementById('inp-grade-analyze').value='';
+  document.getElementById('setup-h').textContent =
+    mode==='a' ? '📋 ข้อมูลนักเรียน — วิเคราะห์ระดับ'
+               : '📋 ข้อมูลนักเรียน — ตั้งเป้าหมาย';
+  document.getElementById('grade-wrap').style.display         = mode==='t'?'':'none';
+  document.getElementById('analyze-grade-wrap').style.display = mode==='a'?'':'none';
+  document.getElementById('info-analyze').style.display       = mode==='a'?'':'none';
+  document.getElementById('info-target').style.display        = mode==='t'?'':'none';
+  go('sc-setup');
+}
+function refreshInfo(){
+  const v=document.getElementById('inp-grade').value;
+  if(v){ document.getElementById('inf-time').textContent=`${fmtT(parseInt(v.split('|')[1]))} วิ`; }
+}
+function doStart(){
+  const n=document.getElementById('inp-name').value.trim();
+  if(!n){toast('⚠️ กรุณากรอกชื่อนักเรียน');return;}
+  sName=n;
+  if(mode==='t'){
+    const gv=document.getElementById('inp-grade').value;
+    if(!gv){toast('⚠️ กรุณาเลือกระดับชั้น');return;}
+    [sGrade,tSec]=[gv.split('|')[0],parseInt(gv.split('|')[1])];
+  } else {
+    sGrade = document.getElementById('inp-grade-analyze').value || '';
+    if(!sGrade){toast('⚠️ กรุณาเลือกระดับชั้นของนักเรียน');return;}
+    tSec = 0;
+  }
+  // บันทึกข้อมูลเริ่มต้น (รอบที่ 1) — ก่อนเริ่มทำข้อสอบ
+  saveStartRecord();
+  startQuiz();
+}
+
+/* ── question bank: 58 unique products ──────────────────── */
+function buildQs(){
+  const seen=new Map();
+  for(let a=2;a<=12;a++)
+    for(let b=1;b<=12;b++)
+      if(!seen.has(a*b)) seen.set(a*b,{a,b,ans:a*b});
+  return shuffle([...seen.values()]);
+}
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function mkChoices(correct){
+  const s=new Set([correct]);
+  let t=0;
+  while(s.size<4&&t<300){t++;const c=correct+(Math.floor(Math.random()*17)-8);if(c>=1&&c<=12&&c!==correct)s.add(c);}
+  for(let v=1;v<=12&&s.size<4;v++) if(v!==correct)s.add(v);
+  return [...s].slice(0,4).sort(()=>Math.random()-.5);
+}
+
+/* ── quiz logic ──────────────────────────────────────────── */
+function startQuiz(){
+  document.getElementById('qt-tag').textContent = mode==='a'?'🔍 ANALYZE':'🎯 TARGET';
+  quiz={qs:buildQs(),cur:0,ok:0,bad:0,errors:[],ans:false,iv:null,t0:Date.now()};
+  quiz.iv=setInterval(tick,500);
+  renderQ();
+  go('sc-quiz');
+}
+function tick(){
+  const e=Math.floor((Date.now()-quiz.t0)/1000);
+  const el=document.getElementById('q-timer');
+  if(mode==='t'){
+    const r=tSec-e;
+    if(r<=0){el.textContent='00:00';el.className='timer-big hot';clearInterval(quiz.iv);setTimeout(finish,500);return;}
+    el.textContent=fmtT(r);
+    el.className='timer-big'+(r<=10?' hot':r<=30?' warn':'');
+  } else {
+    el.textContent=fmtT(e);el.className='timer-big';
+  }
+}
+function renderQ(){
+  const q=quiz.qs[quiz.cur];quiz.ans=false;
+  document.getElementById('q-prog').style.width=(quiz.cur/TOTAL_Q*100)+'%';
+  document.getElementById('qt-count').textContent=`${quiz.cur+1} / ${TOTAL_Q}`;
+  document.getElementById('qs-ok').textContent=quiz.ok;
+  document.getElementById('qs-bad').textContent=quiz.bad;
+  document.getElementById('qs-left').textContent=TOTAL_Q-quiz.cur;
+  document.getElementById('q-text').textContent=`${q.ans} = ${q.a} × ?`;
+  document.getElementById('q-sub').textContent='เลือกตัวคูณที่ถูกต้อง';
+  const grid=document.getElementById('choices');
+  grid.innerHTML='';
+  mkChoices(q.b).forEach(c=>{
+    const btn=document.createElement('button');
+    btn.className='choice';btn.textContent=c;
+    btn.onclick=()=>answer(c,q.b,q);
+    grid.appendChild(btn);
+  });
+  const fb=document.getElementById('fb');fb.style.display='none';fb.className='fb';
+}
+function answer(chosen,correct,q){
+  if(quiz.ans)return;quiz.ans=true;
+  const ok=chosen===correct;
+  if(ok)quiz.ok++;
+  else{quiz.bad++;quiz.errors.push({text:`${q.ans} = ${q.a} × ?`,ans:q.ans,a:q.a,b:q.b});}
+  document.querySelectorAll('.choice').forEach(b=>{
+    b.disabled=true;const v=parseInt(b.textContent);
+    if(v===correct) b.classList.add(ok&&v===chosen?'ok':'show');
+    if(v===chosen&&!ok) b.classList.add('bad');
+  });
+  const fb=document.getElementById('fb');
+  fb.style.display='block';
+  fb.className='fb '+(ok?'ok':'bad');
+  fb.textContent=ok
+    ? `✅ ถูก!  ${q.ans} = ${q.a} × ${correct}`
+    : `❌ ผิด!  ตัวคูณที่ถูก = ${correct}  →  ${q.a} × ${correct} = ${q.ans}`;
+  document.getElementById('qs-ok').textContent=quiz.ok;
+  document.getElementById('qs-bad').textContent=quiz.bad;
+  if(!ok && quiz.bad>=12){
+    setTimeout(()=>{clearInterval(quiz.iv);finish();},1200);
+  } else {
+    setTimeout(()=>{quiz.cur++;quiz.cur<TOTAL_Q?renderQ():(clearInterval(quiz.iv),finish());},850);
+  }
+}
+
+/* ── finish ──────────────────────────────────────────────── */
+function finish(){
+  clearInterval(quiz.iv);
+  const elapsed=Math.floor((Date.now()-quiz.t0)/1000);
+  const det=detectLv(elapsed,quiz.bad);
+
+  // banner
+  let overall,cls,icon,title,badge;
+  if(mode==='t'){
+    const timeOk=elapsed<=tSec;
+    overall=timeOk&&quiz.bad<12;
+    cls=overall?'rb-pass':'rb-fail';
+    icon=overall?'🏆':'💪';
+    title=overall?'ผ่านเกณฑ์!':'ยังไม่ผ่านเกณฑ์';
+    badge=quiz.bad>=12?`🔴 ผิด ${quiz.bad} ข้อ — ต้องปรับพื้นฐานใหม่`:`ระดับ ${sGrade} · เป้า ${fmtT(tSec)}${quiz.bad>0?' · ผิด '+quiz.bad+' ข้อ':''}`;
+  } else {
+    const isFail9 = det&&det.fail9;
+    overall = det!==null && !isFail9;
+    if(isFail9){icon='🔴';title='ต้องปรับพื้นฐานใหม่';cls='rb-fail';}
+    else if(!det){icon='💪';title='ต่ำกว่า อ.1';cls='rb-fail';}
+    else{
+      icon=det.g==='ม.3'?'🏆':det.g==='ม.2'?'🏆':det.g==='ม.1'?'🥇':det.g==='ป.6'?'🥇':det.g==='ป.5'?'🥈':det.g==='ป.4'?'🥉':'⭐';
+      title=det.flag==='warn78'?`ระดับ ${det.g} · ⚠️ ต้องปรับพื้นฐาน`:`ระดับ ${det.g}`;
+      cls='rb-pass';
+    }
+    badge=isFail9?`ผิด ${quiz.bad} ข้อ — เกิน threshold (>20.7%)`:`🔍 วิเคราะห์จากเวลาจริง ${fmtT(elapsed)}${quiz.bad>0?' · ปรับตามข้อผิด '+quiz.bad+' ข้อ':''}`;
+  }
+  const rb=document.getElementById('rb');
+  rb.className='result-banner '+cls;
+  document.getElementById('rb-icon').textContent=icon;
+  document.getElementById('rb-title').textContent=title;
+  document.getElementById('rb-name').textContent=sName;
+  document.getElementById('rb-badge').textContent=badge;
+
+  // stats
+  document.getElementById('stats').innerHTML=`
+    <div class="sbox"><div class="n">${quiz.ok}/${TOTAL_Q}</div><div class="t">ถูกต้อง</div></div>
+    <div class="sbox"><div class="n" style="color:${quiz.bad>0?'var(--crimson)':'var(--sage)'}">${quiz.bad}</div><div class="t">ข้อที่ผิด</div></div>
+    <div class="sbox"><div class="n">${fmtT(elapsed)}</div><div class="t">เวลาที่ใช้</div></div>`;
+
+  // level analysis
+  buildLvUI(elapsed,det);
+
+  // verdict
+  const vd=document.getElementById('vd');
+  let vi,vt,vs;
+  if(det&&det.fail9){
+    vd.className='verdict vd-fail';vi='🔴';vt='ไม่ผ่านมาตรฐาน — ต้องปรับพื้นฐานใหม่';
+    vs=`ผิด ${quiz.bad} ข้อ (${((quiz.bad/TOTAL_Q)*100).toFixed(1)}%) · เกิน threshold ผิด >20.7% · แนะนำให้เรียนใหม่ตั้งแต่ต้น`;
+  } else if(!det){
+    vd.className='verdict vd-fail';vi='⏱';vt='ใช้เวลานานกว่าเกณฑ์ อ.1';
+    vs=`ใช้ ${fmtT(elapsed)} · เกณฑ์ อ.1 คือ ${fmtT(612)} · ฝึกให้คล่องขึ้นนะ!`;
+  } else if(mode==='a'){
+    const penNote = det.penaltySteps>0
+      ? ` (เวลาระดับ ${LEVELS[det.baseIdx].g} → ปรับลง ${det.penaltySteps} ระดับ เพราะผิด ${quiz.bad} ข้อ)`
+      : '';
+    const flagNote = det.flag==='warn78' ? ' 🔴 เสี่ยง — ต้องปรับพื้นฐาน'
+                   : det.flag==='warn56' ? ' ⚠️ อ่อน'
+                   : det.flag==='warn34' ? ' ⚠️ เตือน' : '';
+    vd.className='verdict vd-info';vi='🔍';
+    vt=`ระดับความคล่องแคล่ว: ${det.label} (${det.g})${flagNote}`;
+    vs=`${det.note}${penNote} · ทำ ${TOTAL_Q} ข้อ ใน ${fmtT(elapsed)}`;
+  } else {
+    const tOk=elapsed<=tSec;
+    vd.className='verdict '+(overall?'vd-pass':'vd-fail');
+    if(overall){
+      vi='✅';vt='นักเรียนคล่องสูตรคูณ!';
+      vs=`ทำ ${TOTAL_Q} ข้อ ใน ${fmtT(elapsed)}${quiz.bad>0?' · ผิด '+quiz.bad+' ข้อ':''}`;
+    } else {
+      vi='⏱';vt='ยังไม่ผ่าน — เกินเวลา';
+      vs=`ใช้ ${fmtT(elapsed)} แต่กำหนด ${fmtT(tSec)} · ระดับที่วิเคราะห์ได้: ${det?det.g:'ต่ำกว่า อ.1'}`;
+    }
+  }
+  document.getElementById('vd-icon').textContent=vi;
+  document.getElementById('vd-text').textContent=vt;
+  document.getElementById('vd-sub').textContent=vs;
+
+  // history rows
+  let hh='';
+  if(mode==='t'){
+    const tOk2=elapsed<=tSec;
+    hh+=`<div class="hrow"><span class="hl">เวลาที่ใช้</span><span class="hv">${fmtT(elapsed)}</span><span class="hb ${tOk2?'p':'f'}">${tOk2?'✓ ทันเวลา':'✗ เกินเวลา'}</span></div>`;
+  } else {
+    hh+=`<div class="hrow"><span class="hl">เวลาที่ใช้</span><span class="hv">${fmtT(elapsed)}</span><span class="hb ${det?'p':'f'}">${det?'✓ อยู่ในเกณฑ์':'✗ เกิน อ.1'}</span></div>`;
+  }
+  const badCls=quiz.bad===0?'p':quiz.bad<=2?'p':quiz.bad<=4?'f':quiz.bad<=6?'f':quiz.bad<=8?'f':'f';
+  const badLabel=quiz.bad===0?'✓ ไม่มีข้อผิด (✅ ยืนยัน)'
+    :quiz.bad<=2?`✓ ผิด ${quiz.bad} ข้อ (✅ ยืนยันระดับ)`
+    :quiz.bad<=4?`⚠ ผิด ${quiz.bad} ข้อ (⚠️ ลง 1 ระดับ)`
+    :quiz.bad<=6?`⚠ ผิด ${quiz.bad} ข้อ (⚠️ อ่อน — ลง 2)`
+    :quiz.bad<=8?`✗ ผิด ${quiz.bad} ข้อ (🔴 เสี่ยง — ลง 2 + ต้องปรับพื้นฐาน)`
+    :`✗ ผิด ${quiz.bad} ข้อ (🔴 ต้องเรียนใหม่)`;
+  hh+=`<div class="hrow"><span class="hl">ข้อที่ผิด</span><span class="hv">${quiz.bad} ข้อ</span><span class="hb ${badCls}">${badLabel}</span></div>`;
+  hh+=`<div class="hrow"><span class="hl">ระดับจากเวลา</span><span class="hv">${det&&!det.fail9&&det.baseIdx>=0?LEVELS[det.baseIdx].g:'—'}</span><span class="hb ${det&&!det.fail9&&det.baseIdx>=0?'p':'f'}">${det&&!det.fail9&&det.baseIdx>=0?LEVELS[det.baseIdx].label:'ต่ำกว่า อ.1'}</span></div>`;
+  if(det&&!det.fail9&&det.penaltySteps>0){
+    const penDesc = quiz.bad<=4?'ลง 1 ระดับ':quiz.bad<=6?'ลง 2 ระดับ (อ่อน)':'ลง 2 ระดับ (เสี่ยง)';
+    hh+=`<div class="hrow"><span class="hl">ปรับตามข้อผิด</span><span class="hv mono" style="font-size:12px;">−${det.penaltySteps} ระดับ</span><span class="hb f">⬇ ผิด ${quiz.bad} ข้อ → ${penDesc}</span></div>`;
+  }
+  if(det&&!det.fail9) hh+=`<div class="hrow"><span class="hl">ระดับที่วิเคราะห์</span><span class="hv">${det.g}</span><span class="hb ${det.flag?'f':'p'}">${det.flag==='warn78'?'🔴 ต้องปรับพื้นฐาน':det.flag==='warn56'?'⚠️ อ่อน':det.label}</span></div>`;
+  if(det&&det.fail9) hh+=`<div class="hrow"><span class="hl">ระดับที่วิเคราะห์</span><span class="hv">—</span><span class="hb f">🔴 ต้องเรียนใหม่</span></div>`;
+  if(det&&!det.fail9) hh+=`<div class="hrow"><span class="hl">ความเร็ว</span><span class="hv mono" style="font-size:12px;">${(elapsed/TOTAL_Q).toFixed(1)} วิ/ข้อ</span><span class="hb p">${det.note.split('(')[0].trim()}</span></div>`;
+  document.getElementById('hist').innerHTML=hh;
+
+  // error analysis
+  buildErrorUI(quiz.errors, det);
+
+  // share
+  const today=new Date().toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'});
+  const penDesc=quiz.bad<=2?'(✅ ยืนยันระดับ — ผิดน้อย)':quiz.bad<=4?'(⚠️ ลง 1 ระดับ)':quiz.bad<=6?'(⚠️ อ่อน — ลง 2 ระดับ)':quiz.bad<=8?'(🔴 เสี่ยง — ลง 2 + ต้องปรับพื้นฐาน)':'(🔴 ต้องเรียนใหม่)';
+  const penLine=det&&det.penaltySteps>0?`⬇ ปรับระดับลง ${det.penaltySteps} ขั้น ${penDesc}\n`:'';
+  const weakGroups=[...new Set(quiz.errors.map(e=>e.a))].sort((a,b)=>a-b);
+  const weakLine=weakGroups.length?`📌 แม่ที่อ่อน: แม่ ${weakGroups.join(', แม่ ')}\n`:'';
+  document.getElementById('sh-text').textContent=
+    `${det?'🏆':'📊'} ผลวิเคราะห์สูตรคูณ 58 ผลลัพธ์\n`+
+    `──────────────────\n`+
+    `👤 นักเรียน: ${sName}\n`+
+    (sGrade?`📚 ระดับชั้นที่กรอก: ${sGrade}\n`:'')+
+    (mode==='t'||mode==='a'?'':'')+
+    `✅ ถูก: ${quiz.ok} / ${TOTAL_Q} ข้อ\n`+
+    `❌ ผิด: ${quiz.bad} ข้อ\n`+
+    `⏱ เวลา: ${fmtT(elapsed)}\n`+
+    `⚡ ความเร็ว: ${(elapsed/TOTAL_Q).toFixed(1)} วิ/ข้อ\n`+
+    `──────────────────\n`+
+    (det&&!det.fail9&&det.baseIdx>=0?`📊 ระดับจากเวลา: ${LEVELS[det.baseIdx].g} (${LEVELS[det.baseIdx].label})\n`:'')+
+    penLine+
+    weakLine+
+    `🔍 ระดับที่วิเคราะห์: ${det&&det.fail9?'ไม่ผ่านมาตรฐาน — ต้องเรียนใหม่':det?`${det.g} (${det.label})`:'ต้องฝึกเพิ่ม'}\n`+
+    (sGrade&&det&&!det.fail9?(()=>{const ii=gradeIdx(sGrade),ri=gradeIdx(det.g);return ii<0||ri<0?'':ri>ii?`🚀 เกินระดับ ${sGrade} — ทำได้ ${det.g} (สูงกว่า ${ri-ii} ระดับ)\n`:ri<ii?`📉 ต่ำกว่าระดับ ${sGrade} — ทำได้ ${det.g} (ต่ำกว่า ${ii-ri} ระดับ)\n`:`✅ ผ่านระดับ ${sGrade} พอดี\n`;})():'')+ 
+    (det&&!det.fail9?`📈 ${det.note}\n`:'')+
+    `📅 ${today}\n`+
+    `──────────────────\n`+
+    `🎓 ครูแซม · อิงงานวิจัย National Math Advisory Panel (2008) · Cumming &amp; Elkins (1999)`;
+
+  // เปรียบเทียบระดับที่กรอกไว้ vs ระดับที่ทำได้
+  buildCompareCard(det);
+
+  // บันทึกข้อมูลเข้า Firebase (ไม่รอผล — แสดงผลหน้าจอทันที)
+  saveToFirebase(elapsed, det);
+
+  go('sc-result');
+}
+
+/* ── grade comparison card ───────────────────────────────────
+   แสดงเมื่อโหมดวิเคราะห์ + ผู้ใช้เลือกระดับชั้นไว้
+   เปรียบ sGrade (ระดับที่กรอก) กับ det.g (ระดับที่ทำได้)
+   ──────────────────────────────────────────────────────────── */
+const GRADE_ORDER = ['อ.1','อ.2','อ.3','ป.1','ป.2','ป.3','ป.4','ป.5','ป.6','ม.1','ม.2','ม.3'];
+function gradeIdx(g){ return GRADE_ORDER.indexOf(g); }
+
+function buildCompareCard(det){
+  const el = document.getElementById('cmp-card');
+  // แสดงเฉพาะ: โหมดวิเคราะห์ + มีระดับที่กรอก + มีผลลัพธ์
+  if(mode !== 'a' || !sGrade || !det || det.fail9){
+    el.style.display='none'; return;
+  }
+  el.style.display='block';
+
+  const inputIdx  = gradeIdx(sGrade);
+  const resultIdx = gradeIdx(det.g);
+
+  let cls, icon, title, sub;
+
+  if(inputIdx < 0 || resultIdx < 0){
+    el.style.display='none'; return;
+  }
+
+  if(resultIdx < inputIdx){
+    // ทำได้ต่ำกว่าที่กรอก
+    const diff = inputIdx - resultIdx;
+    cls   = 'cmp-fail';
+    icon  = '📉';
+    title = `ต่ำกว่าระดับชั้น ${diff} ระดับ — ต้องเร่งพัฒนา`;
+    sub   = `กรอกว่าอยู่ ${sGrade} แต่ทำได้ระดับ ${det.g}<br>แนะนำให้ฝึกสูตรคูณให้คล่องก่อน โดยเฉพาะ${det.g}ให้ผ่านก่อน`;
+  } else if(resultIdx > inputIdx){
+    // ทำได้สูงกว่าที่กรอก
+    const diff = resultIdx - inputIdx;
+    cls   = 'cmp-pass';
+    icon  = '🚀';
+    title = `เกินระดับชั้น ${diff} ระดับ — เก่งมาก!`;
+    sub   = `กรอกว่าอยู่ ${sGrade} แต่ทำได้ระดับ ${det.g}<br>ความคล่องสูตรคูณสูงกว่าเพื่อนร่วมชั้น — ยอดเยี่ยม!`;
+  } else {
+    // ทำได้ตรงระดับที่กรอก
+    cls   = 'cmp-equal';
+    icon  = '✅';
+    title = `ผ่านระดับชั้น ${sGrade} พอดี`;
+    sub   = `ความคล่องสูตรคูณอยู่ในเกณฑ์ที่เหมาะกับชั้นเรียน<br>ฝึกต่อเนื่องเพื่อพัฒนาไปสู่ระดับสูงขึ้น`;
+  }
+
+  // สร้าง input grade label
+  const inputLabel = GRADE_ORDER.includes(sGrade) ? sGrade : sGrade;
+
+  el.innerHTML = `
+    <div class="cmp-card ${cls}">
+      <div class="cmp-icon">${icon}</div>
+      <div class="cmp-title">${title}</div>
+      <div class="cmp-row">
+        <div class="cmp-box">
+          <div class="cv" style="color:var(--slate)">${sGrade}</div>
+          <div class="cl">ระดับที่กรอก</div>
+        </div>
+        <div class="cmp-arrow">→</div>
+        <div class="cmp-box">
+          <div class="cv" style="color:${resultIdx>=inputIdx?'var(--sage)':'var(--crimson)'}">${det.g}</div>
+          <div class="cl">ระดับที่ทำได้จริง</div>
+        </div>
+      </div>
+      <div class="cmp-sub">${sub}</div>
+    </div>`;
+}
+
+/* ── level analysis UI ───────────────────────────────────── */
+function buildLvUI(elapsed,det){
+  const numEl =document.getElementById('lv-num');
+  const subEl =document.getElementById('lv-sub');
+  const spdEl =document.getElementById('lv-speed');
+  const fillEl=document.getElementById('lv-fill');
+  const pctEl =document.getElementById('lv-pct');
+  const tbody =document.getElementById('lv-tbody');
+
+  if(!det||det.fail9){
+    if(det&&det.fail9){
+      numEl.textContent='🔴';subEl.textContent=`ผิด ${quiz.bad} ข้อ — เกิน threshold (>15.5%) · ไม่วิเคราะห์ระดับ`;
+      spdEl.textContent='แนะนำให้ปรับพื้นฐานและเรียนใหม่ตั้งแต่ต้น';fillEl.style.width='0%';pctEl.textContent='—';
+    } else {
+      numEl.textContent='< อ.1';subEl.textContent=`ใช้ ${fmtT(elapsed)} — ช้ากว่าเกณฑ์ อ.1 (10:12)`;
+      spdEl.textContent='ฝึกเพิ่มเพื่อเข้าสู่ระดับ อ.1';fillEl.style.width='1%';pctEl.textContent='< 1%';
+    }
+  } else {
+    const maxS=LEVELS[LEVELS.length-1].sec, minS=LEVELS[0].sec;
+    const pct=Math.round(Math.max(0,Math.min(100,((maxS-elapsed)/(maxS-minS))*100)));
+    numEl.textContent=det.g;
+    const penNote = det.penaltySteps>0
+      ? ` · ปรับลง ${det.penaltySteps} ระดับ (ผิด ${quiz.bad<=4?'3–4':'5+'} ข้อ)`
+      : det.penaltySteps===0&&quiz.bad>0?' · ยืนยันระดับ (ผิด ≤2 ข้อ)':'';
+    subEl.textContent=`${det.label} · ใช้ ${fmtT(elapsed)} (เกณฑ์เวลา ≤ ${fmtT(LEVELS[det.baseIdx].sec)})${penNote}`;
+    spdEl.textContent=`⚡ ${(elapsed/TOTAL_Q).toFixed(1)} วิ/ข้อ · ${det.note}`;
+    fillEl.style.width=pct+'%';pctEl.textContent=pct+'%';
+  }
+
+  tbody.innerHTML='';
+  LEVELS.forEach((lv,i)=>{
+    const isMe=det&&lv.g===det.g;
+    const isBase=det&&i===det.baseIdx&&det.penaltySteps>0;
+    const pass=elapsed<=lv.sec;
+    const tr=document.createElement('tr');
+    if(isMe)tr.classList.add('hl');
+    let statusCell;
+    if(isBase){
+      statusCell=`<span style="color:var(--amber);font-weight:700;font-size:12px;">⏱ ระดับเวลา</span>`;
+    } else if(isMe){
+      statusCell=`<span class="arrow">◀ ระดับคุณ</span>`;
+    } else if(pass){
+      statusCell=`<span class="ck">✓</span>`;
+    } else {
+      statusCell=`<span style="color:#cbd5e1">—</span>`;
+    }
+    tr.innerHTML=`
+      <td><span class="lv-chip" style="background:${lv.bg};color:${lv.css}">${lv.g}</span></td>
+      <td class="mono" style="font-size:11px;">≤ ${fmtT(lv.sec)}</td>
+      <td class="mono" style="font-size:11px;">${fmtT(elapsed)}</td>
+      <td>${statusCell}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  // Show error-penalty legend if applicable
+  if(det&&det.penaltySteps>0){
+    const note=document.createElement('tr');
+    note.innerHTML=`<td colspan="4" style="padding:8px 10px;font-size:10px;color:var(--rust);background:rgba(236,72,153,.06);">
+      ⚠️ ปรับระดับจาก <strong>${LEVELS[det.baseIdx].g}</strong> → <strong>${det.g}</strong> เพราะผิด ${quiz.bad} ข้อ (−${det.penaltySteps} ระดับ)
+    </td>`;
+    tbody.appendChild(note);
+  }
+}
+
+/* ── error analysis UI ───────────────────────────────────── */
+function buildErrorUI(errors, det){
+  const sec=document.getElementById('err-section');
+  if(!errors||errors.length===0){sec.style.display='none';return;}
+  sec.style.display='block';
+
+  // title with penalty badge
+  const penSteps = det?det.penaltySteps:0;
+  let badgeHtml='';
+  if(errors.length<=2)        badgeHtml=`<span class="penalty-badge penalty-ok">ผิด ${errors.length} ข้อ — ✅ ยืนยันระดับ</span>`;
+  else if(errors.length<=4)   badgeHtml=`<span class="penalty-badge penalty-warn">ผิด ${errors.length} ข้อ — ⚠️ ลง 1 ระดับ</span>`;
+  else if(errors.length<=6)   badgeHtml=`<span class="penalty-badge penalty-bad">ผิด ${errors.length} ข้อ — ⚠️ อ่อน (ลง 2)</span>`;
+  else if(errors.length<=8)   badgeHtml=`<span class="penalty-badge penalty-bad">ผิด ${errors.length} ข้อ — 🔴 เสี่ยง (ลง 2 + ต้องปรับพื้นฐาน)</span>`;
+  else if(errors.length<=11)  badgeHtml=`<span class="penalty-badge penalty-bad">ผิด ${errors.length} ข้อ — 🔴 เสี่ยงสูง (ต้องปรับพื้นฐาน)</span>`;
+  else                        badgeHtml=`<span class="penalty-badge penalty-bad">ผิด ${errors.length} ข้อ — 🔴 ต้องเรียนใหม่</span>`;
+  document.getElementById('err-title').innerHTML=`❌ ข้อที่ตอบผิด ${badgeHtml}`;
+
+  // error chips: each wrong question
+  const chipsEl=document.getElementById('err-chips');
+  chipsEl.innerHTML='';
+  errors.forEach(e=>{
+    const chip=document.createElement('div');
+    chip.className='err-chip';
+    chip.innerHTML=`<span>แม่ ${e.a}</span><span class="err-chip-ans">${e.ans} = ${e.a}×${e.b}</span>`;
+    chipsEl.appendChild(chip);
+  });
+
+  // weak groups: count errors per table (a)
+  const counts={};
+  errors.forEach(e=>{counts[e.a]=(counts[e.a]||0)+1;});
+  const sorted=Object.entries(counts).sort((x,y)=>y[1]-x[1]);
+  const weakEl=document.getElementById('weak-chips');
+  weakEl.innerHTML='';
+  sorted.forEach(([a,c])=>{
+    const w=document.createElement('span');
+    w.className='weak-chip';
+    w.textContent=`แม่ ${a} (${c} ข้อ)`;
+    weakEl.appendChild(w);
+  });
+
+  // tip
+  const tipEl=document.getElementById('err-tip');
+  const weakList=sorted.map(([a])=>`แม่ ${a}`).join(', ');
+  if(sorted.length===1){
+    tipEl.innerHTML=`💡 <strong>แนะนำ:</strong> ฝึก${weakList} เพิ่มเป็นพิเศษ — ท่อง ${sorted[0][0]}×1 ถึง ${sorted[0][0]}×12 ให้คล่อง แล้วมาทดสอบใหม่`;
+  } else {
+    tipEl.innerHTML=`💡 <strong>แนะนำ:</strong> ยังมีจุดอ่อนที่ ${weakList} — ฝึกทีละแม่จนคล่องก่อน แล้วค่อยทดสอบรวมอีกครั้ง`;
+  }
+}
+
+function copyShare(){
+  const t=document.getElementById('sh-text').textContent;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(t).then(()=>toast('✅ คัดลอกแล้ว!'));
+  } else {
+    const ta=document.createElement('textarea');ta.value=t;
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');
+    document.body.removeChild(ta);toast('✅ คัดลอกแล้ว!');
+  }
+}
+
+/* ── FIREBASE SAVE ───────────────────────────────────────────
+   2 รอบ:
+   รอบที่ 1 → saveStartRecord()  : ตอนกดเริ่ม (เก็บชื่อ+ระดับ)
+   รอบที่ 2 → saveToFirebase()   : ตอนทำเสร็จ (อัปเดตผลลัพธ์)
+   Collection: quiz_results
+   ──────────────────────────────────────────────────────────── */
+let _docRef = null; // เก็บ reference ของ document ที่สร้างไว้
+
+async function saveStartRecord(){
+  try {
+    const startData = {
+      // ข้อมูลนักเรียน (รู้ตั้งแต่ต้น)
+      name:        sName,
+      grade_input: sGrade || null,
+      mode:        mode==='a' ? 'วิเคราะห์ระดับ' : 'ตั้งเป้าหมาย',
+      // สถานะ
+      status:      'started',   // จะอัปเดตเป็น 'completed' ตอนจบ
+      // timestamp เริ่มต้น
+      started_at:     new Date().toISOString(),
+      started_at_th:  new Date().toLocaleDateString('th-TH',{
+        year:'numeric',month:'long',day:'numeric',
+        hour:'2-digit',minute:'2-digit'
+      }),
+      // ยังไม่มีผลลัพธ์
+      result_level:  null,
+      correct:       null,
+      wrong:         null,
+      time_seconds:  null,
+    };
+    _docRef = await window._col.add(startData);
+    console.log('✅ บันทึกข้อมูลเริ่มต้นสำเร็จ id:', _docRef.id);
+  } catch(err){
+    console.warn('⚠️ saveStartRecord error:', err);
+  }
+}
+
+async function saveToFirebase(elapsed, det){
+  try {
+    const weakGroups = [...new Set(quiz.errors.map(e=>e.a))].sort((a,b)=>a-b);
+    const resultData = {
+      // สถานะ
+      status: 'completed',
+      // ผลเปรียบเทียบระดับที่กรอก vs ที่ทำได้
+      grade_compare: (()=>{
+        if(!sGrade || !det || det.fail9) return null;
+        const ii=GRADE_ORDER.indexOf(sGrade), ri=GRADE_ORDER.indexOf(det.g);
+        if(ii<0||ri<0) return null;
+        return ri>ii ? 'สูงกว่า' : ri<ii ? 'ต่ำกว่า' : 'ตรงระดับ';
+      })(),
+      grade_diff: (()=>{
+        if(!sGrade || !det || det.fail9) return null;
+        const ii=GRADE_ORDER.indexOf(sGrade), ri=GRADE_ORDER.indexOf(det.g);
+        if(ii<0||ri<0) return null;
+        return ri - ii; // + = สูงกว่า, - = ต่ำกว่า, 0 = ตรง
+      })(),
+      // ผลลัพธ์
+      result_level:  det && !det.fail9 ? det.g : (det && det.fail9 ? 'ไม่ผ่านมาตรฐาน' : 'ต่ำกว่า อ.1'),
+      result_label:  det && !det.fail9 ? det.label : null,
+      base_level:    det && !det.fail9 && det.baseIdx>=0 ? LEVELS[det.baseIdx].g : null,
+      penalty_steps: det ? det.penaltySteps : 0,
+      flag:          det ? (det.flag || null) : null,
+      // คะแนน
+      correct:      quiz.ok,
+      wrong:        quiz.bad,
+      total:        TOTAL_Q,
+      accuracy_pct: Math.round((quiz.ok/TOTAL_Q)*100),
+      // เวลา
+      time_seconds: elapsed,
+      time_fmt:     fmtT(elapsed),
+      speed_per_q:  parseFloat((elapsed/TOTAL_Q).toFixed(2)),
+      // จุดอ่อน
+      weak_tables:     weakGroups,
+      weak_tables_str: weakGroups.length ? 'แม่ '+weakGroups.join(', แม่ ') : '-',
+      wrong_details:   quiz.errors.map(e=>({
+        question: e.a+'x'+e.b,
+        answer:   e.ans,
+        table:    e.a
+      })),
+      // timestamp จบ
+      finished_at:    new Date().toISOString(),
+      finished_at_th: new Date().toLocaleDateString('th-TH',{
+        year:'numeric',month:'long',day:'numeric',
+        hour:'2-digit',minute:'2-digit'
+      }),
+    };
+
+    if(_docRef){
+      // อัปเดต document เดิมที่สร้างไว้ตอนเริ่ม
+      await _docRef.update(resultData);
+      console.log('✅ อัปเดตผลลัพธ์สำเร็จ');
+    } else {
+      // fallback: ถ้า saveStartRecord ล้มเหลว → สร้างใหม่
+      const fullData = { name:sName, grade_input:mode==='t'?sGrade:null, mode:mode==='a'?'วิเคราะห์ระดับ':'ตั้งเป้าหมาย', status:'completed', ...resultData };
+      await window._col.add(fullData);
+      console.log('✅ บันทึกผลลัพธ์ใหม่สำเร็จ (fallback)');
+    }
+  } catch(err){
+    console.warn('⚠️ saveToFirebase error:', err);
+  }
+}
+</script>
+
+<!-- Firebase SDK (compat version — ใช้ได้กับ HTML ไฟล์เดียว) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ── FIREBASE INIT ─────────────────────────────────────────── */
+const firebaseConfig = {
+  apiKey:            "AIzaSyA2yBf3RSgaPH7Gk4QeLrjk4GoBvr4KZ_Y",
+  authDomain:        "krusamm-test-multiplication-58.firebaseapp.com",
+  projectId:         "krusamm-test-multiplication-58",
+  storageBucket:     "krusamm-test-multiplication-58.firebasestorage.app",
+  messagingSenderId: "132053562888",
+  appId:             "1:132053562888:web:561152907f6f9497aa03bd",
+  measurementId:     "G-PKTP69B5WK"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+window._col = db.collection('quiz_results');
+console.log('🔥 Firebase พร้อมใช้งาน — collection: quiz_results');
+</script>
+</body>
+</html>
